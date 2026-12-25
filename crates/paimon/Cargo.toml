@@ -147,7 +147,7 @@ tokio-util = { workspace = true, features = ["compat", "io-util"] }
 parquet = { workspace = true, features = ["async", "zstd", "lz4", "snap"] }
 orc-rust = { version = "0.9.0", optional = true }
 async-stream = "0.3.6"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "deflate"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "json", "gzip", "deflate"] }
 # Already in the tree via `reqwest`; direct dep for the object storage User-Agent transport.
 http = "1"
 # DLF authentication dependencies
