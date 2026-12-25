@@ -4805,7 +4805,6 @@ dependencies = [
  "tokio-util",
  "twox-hash",
  "typed-builder",
- "unicode-segmentation",
  "url",
  "uuid",
  "vortex",
