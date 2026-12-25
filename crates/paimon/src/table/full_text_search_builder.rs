@@ -20,6 +20,8 @@
 //! Reference: [FullTextSearchBuilderImpl.java](https://github.com/apache/paimon/blob/master/paimon-core/src/main/java/org/apache/paimon/table/source/FullTextSearchBuilderImpl.java)
 
 use crate::full_text::{FullTextSearch, SearchResult};
+use crate::gated::ftindex::io::PosWriter;
+use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
 use crate::io::FileIO;
 use crate::spec::{
     CoreOptions, DataField, FileKind, GlobalIndexSearchMode, IndexFileMeta, IndexManifest,
@@ -39,8 +41,6 @@ use crate::table::{
 };
 use arrow_array::{Array, Int64Array, LargeStringArray, RecordBatch, StringArray};
 use futures::{StreamExt, TryStreamExt};
-use paimon_ftindex_core::io::PosWriter;
-use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
 use roaring::RoaringTreemap;
 use serde_json::json;
 use std::borrow::Cow;
@@ -995,7 +995,7 @@ fn is_full_text_query_dsl(query_text: &str) -> bool {
 }
 
 fn search_result_from_core(
-    result: paimon_ftindex_core::FullTextSearchResult,
+    result: crate::gated::ftindex::FullTextSearchResult,
 ) -> crate::Result<SearchResult> {
     let mut row_ids = Vec::with_capacity(result.row_ids.len());
     for row_id in result.row_ids {
@@ -1020,6 +1020,8 @@ fn full_text_error(error: impl std::fmt::Display) -> crate::Error {
 mod tests {
     use super::*;
     use crate::catalog::Identifier;
+    use crate::gated::ftindex::io::SliceReader;
+    use crate::gated::ftindex::FullTextIndexReader;
     use crate::io::FileIOBuilder;
     use crate::spec::{DataType, GlobalIndexMeta, IntType, Schema, TableSchema, VarCharType};
     use crate::table::table_write::TableWrite;
@@ -1027,8 +1029,6 @@ mod tests {
     use arrow_array::StringArray;
     use arrow_schema::{DataType as ArrowDataType, Field as ArrowField, Schema as ArrowSchema};
     use bytes::Bytes;
-    use paimon_ftindex_core::io::SliceReader;
-    use paimon_ftindex_core::FullTextIndexReader;
     use roaring::RoaringTreemap;
     use std::sync::Arc;
 
@@ -1455,7 +1455,7 @@ mod tests {
     fn write_and_search_test_index(
         writer: &mut FullTextIndexWriter,
         query: &str,
-    ) -> paimon_ftindex_core::FullTextSearchResult {
+    ) -> crate::gated::ftindex::FullTextSearchResult {
         FullTextIndexReader::open(SliceReader::new(write_test_index(writer)))
             .unwrap()
             .search(query, 10)

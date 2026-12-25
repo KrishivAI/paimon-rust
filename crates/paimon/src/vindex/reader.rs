@@ -15,14 +15,14 @@
 // specific language governing permissions and limitations
 // under the License.
 
-use crate::vector_search::{GlobalIndexIOMeta, VectorSearch};
-use crate::vindex::vector_search_timing_enabled;
-use paimon_vindex_core::distance::MetricType;
-use paimon_vindex_core::index::{
+use crate::gated::vindex::distance::MetricType;
+use crate::gated::vindex::index::{
     IndexType, VectorIndexMetadata, VectorIndexReader as VIndexReader, VectorIndexReaderOptions,
     VectorSearchParams,
 };
-use paimon_vindex_core::io::{ReadRequest, SeekRead, SeekReadCapabilities};
+use crate::gated::vindex::io::{ReadRequest, SeekRead, SeekReadCapabilities};
+use crate::vector_search::{GlobalIndexIOMeta, VectorSearch};
+use crate::vindex::vector_search_timing_enabled;
 use std::collections::BinaryHeap;
 use std::collections::HashMap;
 use std::io;
@@ -921,14 +921,14 @@ mod tests {
             2147483648
         );
     }
+    use crate::gated::vindex::diskann::DiskAnnBuildParams;
+    use crate::gated::vindex::diskann_io::DiskAnnHeader;
+    use crate::gated::vindex::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
+    use crate::gated::vindex::io::{PosWriter, SeekReadCapabilities};
     use crate::io::FileRead;
     use crate::vindex::range_reader::VindexFileReader;
     use async_trait::async_trait;
     use bytes::Bytes;
-    use paimon_vindex_core::diskann::DiskAnnBuildParams;
-    use paimon_vindex_core::diskann_io::DiskAnnHeader;
-    use paimon_vindex_core::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
-    use paimon_vindex_core::io::{PosWriter, SeekReadCapabilities};
     use std::cell::Cell;
     use std::io::Cursor;
     use std::ops::Range;
@@ -1138,7 +1138,7 @@ mod tests {
     #[test]
     fn native_batch_chunk_size_tracks_working_set_inputs() {
         let base_metadata = VectorIndexMetadata {
-            index_type: paimon_vindex_core::index::IndexType::IvfFlat,
+            index_type: crate::gated::vindex::index::IndexType::IvfFlat,
             dimension: 128,
             nlist: 256,
             metric: MetricType::L2,
@@ -1216,7 +1216,7 @@ mod tests {
     #[test]
     fn native_batch_chunk_reservation_tracks_actual_chunk() {
         let metadata = VectorIndexMetadata {
-            index_type: paimon_vindex_core::index::IndexType::IvfFlat,
+            index_type: crate::gated::vindex::index::IndexType::IvfFlat,
             dimension: 128,
             nlist: 256,
             metric: MetricType::L2,
@@ -1242,7 +1242,7 @@ mod tests {
     #[test]
     fn batch_preparation_serializes_shared_filter_once() {
         let metadata = VectorIndexMetadata {
-            index_type: paimon_vindex_core::index::IndexType::IvfFlat,
+            index_type: crate::gated::vindex::index::IndexType::IvfFlat,
             dimension: TEST_DIMENSION,
             nlist: 16,
             metric: MetricType::L2,
@@ -1350,7 +1350,7 @@ mod tests {
     #[test]
     fn prepare_diskann_search_uses_automatic_or_explicit_l_search() {
         let metadata = VectorIndexMetadata {
-            index_type: paimon_vindex_core::index::IndexType::DiskAnn,
+            index_type: crate::gated::vindex::index::IndexType::DiskAnn,
             dimension: TEST_DIMENSION,
             nlist: 1,
             metric: MetricType::L2,
@@ -1374,7 +1374,7 @@ mod tests {
         let automatic_params = automatic.params;
         assert_eq!(
             automatic_params.search_width,
-            paimon_vindex_core::index::SearchWidth::Auto
+            crate::gated::vindex::index::SearchWidth::Auto
         );
 
         let explicit = prepare_search(
@@ -1388,7 +1388,7 @@ mod tests {
         let explicit_params = explicit.params;
         assert_eq!(
             explicit_params.search_width,
-            paimon_vindex_core::index::SearchWidth::DiskAnnLSearch
+            crate::gated::vindex::index::SearchWidth::DiskAnnLSearch
         );
         assert_eq!(explicit_params.width, 64);
 
@@ -1431,7 +1431,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             automatic.params.search_width,
-            paimon_vindex_core::index::SearchWidth::Auto
+            crate::gated::vindex::index::SearchWidth::Auto
         );
 
         let explicit = prepare_search(
@@ -1443,7 +1443,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             explicit.params.search_width,
-            paimon_vindex_core::index::SearchWidth::IvfNProbe
+            crate::gated::vindex::index::SearchWidth::IvfNProbe
         );
         assert_eq!(explicit.params.width, 32);
     }
@@ -1783,7 +1783,7 @@ mod tests {
     async fn homogeneous_batch_chunks_at_working_set_boundary() {
         let index_parallelism = 4096;
         let metadata = VectorIndexMetadata {
-            index_type: paimon_vindex_core::index::IndexType::IvfFlat,
+            index_type: crate::gated::vindex::index::IndexType::IvfFlat,
             dimension: TEST_DIMENSION,
             nlist: 16,
             metric: MetricType::L2,

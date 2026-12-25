@@ -17,6 +17,9 @@
 
 //! Reads global vector indexes, scores raw vectors, and materializes global-row-ID results.
 
+use crate::gated::vindex::blas::sgemm_a_bt;
+use crate::gated::vindex::distance::MetricType;
+use crate::gated::vindex::io::SeekRead;
 use crate::io::FileIO;
 use crate::spec::{
     row_id_data_field, CoreOptions, DataField, DataType, FileKind, GlobalIndexSearchMode,
@@ -55,9 +58,6 @@ use crate::vindex::{is_vindex_index_type, vector_search_timing_enabled};
 use arrow_array::{Array, FixedSizeListArray, Float32Array, Int64Array, ListArray, RecordBatch};
 use arrow_select::interleave::interleave_record_batch;
 use futures::{stream, TryStreamExt};
-use paimon_vindex_core::blas::sgemm_a_bt;
-use paimon_vindex_core::distance::MetricType;
-use paimon_vindex_core::io::SeekRead;
 use roaring::RoaringTreemap;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;

@@ -481,6 +481,8 @@ mod tests {
 mod read_tests {
     use super::*;
     use crate::arrow::build_target_arrow_schema;
+    use crate::gated::ftindex::io::PosWriter;
+    use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
     use crate::io::{FileIO, FileIOBuilder};
     use crate::spec::stats::BinaryTableStats;
     use crate::spec::{DataField, DataFileMeta, DataType, GlobalIndexMeta, IndexFileMeta, IntType};
@@ -493,8 +495,6 @@ mod read_tests {
     use arrow_array::{Array, Float32Array, Int32Array, RecordBatch};
     use bytes::Bytes;
     use futures::TryStreamExt;
-    use paimon_ftindex_core::io::PosWriter;
-    use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
     use paimon_mosaic_core::spec::COMPRESSION_NONE;
     use paimon_mosaic_core::writer::{MosaicWriter, OutputFile, WriterOptions};
     use std::io;

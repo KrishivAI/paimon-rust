@@ -59,8 +59,8 @@ pub(super) fn vector_test_table_with_file_io(file_io: FileIO, location: &str) ->
 /// serialized bytes. `nlist = 1` keeps training trivial and deterministic; the
 /// only thing the metric check cares about is the persisted metadata metric.
 pub(super) fn build_vindex_segment_bytes(metric: &str) -> Vec<u8> {
-    use paimon_vindex_core::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
-    use paimon_vindex_core::io::PosWriter;
+    use crate::gated::vindex::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
+    use crate::gated::vindex::io::PosWriter;
 
     const DIM: usize = 2;
     let vectors: Vec<f32> = vec![1.0, 0.0, 0.0, 1.0, 1.0, 1.0];

@@ -16,6 +16,7 @@
 // under the License.
 
 mod error;
+mod gated;
 pub use error::Error;
 pub use error::Result;
 

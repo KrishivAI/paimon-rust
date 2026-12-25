@@ -1492,6 +1492,10 @@ mod tests {
 mod pk_hybrid_tests {
     use super::*;
     use crate::catalog::Identifier;
+    use crate::gated::ftindex::io::PosWriter as FtPosWriter;
+    use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
+    use crate::gated::vindex::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
+    use crate::gated::vindex::io::PosWriter as VindexPosWriter;
     use crate::io::{FileIO, FileIOBuilder};
     use crate::spec::{
         DataFileMeta, DataType, FloatType, GlobalIndexMeta, IndexFileMeta, IntType, Schema,
@@ -1507,10 +1511,6 @@ mod pk_hybrid_tests {
     };
     use arrow_schema::{DataType as ArrowDataType, Field as ArrowField, Schema as ArrowSchema};
     use bytes::Bytes;
-    use paimon_ftindex_core::io::PosWriter as FtPosWriter;
-    use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
-    use paimon_vindex_core::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
-    use paimon_vindex_core::io::PosWriter as VindexPosWriter;
     use std::collections::HashMap as StdHashMap;
     use std::sync::Arc;
 

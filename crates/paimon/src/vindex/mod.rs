@@ -21,8 +21,8 @@ pub mod reader;
 
 pub mod pkvector;
 
+use crate::gated::vindex::index::VectorIndexConfig;
 use crate::spec::{DataField, DataType};
-use paimon_vindex_core::index::VectorIndexConfig;
 use std::collections::HashMap;
 #[cfg(test)]
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -546,11 +546,11 @@ fn normalize_metric(metric: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::spec::{ArrayType, FloatType, VectorType};
-    use paimon_vindex_core::index::{
+    use crate::gated::vindex::index::{
         IndexType, VectorIndexMetadata, VectorIndexReader, VectorIndexTrainer, VectorIndexWriter,
     };
-    use paimon_vindex_core::io::PosWriter;
+    use crate::gated::vindex::io::PosWriter;
+    use crate::spec::{ArrayType, FloatType, VectorType};
     use std::io::Cursor;
 
     fn array_float_field() -> DataField {
@@ -1189,7 +1189,7 @@ mod tests {
         assert!(options.needs_vector_count());
         assert_eq!(
             options.training_config(1000).unwrap().nlist(),
-            paimon_vindex_core::autotune::infer_ivf_nlist(1000).unwrap()
+            crate::gated::vindex::autotune::infer_ivf_nlist(1000).unwrap()
         );
     }
 

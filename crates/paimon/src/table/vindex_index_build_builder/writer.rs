@@ -21,13 +21,13 @@ use super::planning::VindexIndexShard;
 use super::timing::{vector_index_build_timing_enabled, VectorIndexBuildTiming};
 use super::validation::checked_row_count;
 use super::VindexIndexBuildBuilder;
+use crate::gated::vindex::index::VectorIndexWriter;
 use crate::spec::{GlobalIndexMeta, IndexFileMeta, ROW_ID_FIELD_NAME};
 use crate::table::data_file_reader::DataFileReadTiming;
 use crate::table::table_read::configured_parquet_read_budget;
 use crate::vindex::{VindexVectorIndexOptions, DISKANN_IDENTIFIER};
 use crate::{Error, Result};
 use futures::TryStreamExt;
-use paimon_vindex_core::index::VectorIndexWriter;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 

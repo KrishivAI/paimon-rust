@@ -17,6 +17,9 @@
 
 //! Shared vector-search option validation, index I/O helpers, and result ordering.
 
+use crate::gated::vindex::diskann_io::DISKANN_HEADER_SIZE;
+use crate::gated::vindex::distance::MetricType;
+use crate::gated::vindex::index::VectorIndexReader as VIndexReader;
 use crate::io::{FileIO, FileRead};
 use crate::spec::{
     CoreOptions, DataField, FileKind, IndexManifestEntry, Predicate, ROW_ID_FIELD_NAME,
@@ -29,9 +32,6 @@ use crate::vindex::is_vindex_index_type;
 use crate::vindex::range_reader::RangeIoStats;
 use arrow_array::{Int64Array, RecordBatch};
 use arrow_select::interleave::interleave_record_batch;
-use paimon_vindex_core::diskann_io::DISKANN_HEADER_SIZE;
-use paimon_vindex_core::distance::MetricType;
-use paimon_vindex_core::index::VectorIndexReader as VIndexReader;
 use std::collections::HashMap;
 use std::io::Cursor;
 

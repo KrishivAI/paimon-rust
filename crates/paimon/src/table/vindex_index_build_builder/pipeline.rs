@@ -30,6 +30,8 @@ use super::VindexIndexBuildBuilder;
 use crate::arrow::format::parquet::{
     coalesced_parquet_range_bytes, parquet_granules, ParquetGranule,
 };
+use crate::gated::vindex::autotune::default_training_vector_count;
+use crate::gated::vindex::index::{VectorIndexTrainer, VectorIndexTraining, VectorIndexWriter};
 use crate::spec::ROW_ID_FIELD_NAME;
 use crate::table::data_file_reader::DataFileReadTiming;
 use crate::table::table_read::configured_parquet_read_budget;
@@ -39,8 +41,6 @@ use crate::{Error, Result};
 use arrow_array::RecordBatch;
 use arrow_buffer::MutableBuffer;
 use futures::{StreamExt, TryStreamExt};
-use paimon_vindex_core::autotune::default_training_vector_count;
-use paimon_vindex_core::index::{VectorIndexTrainer, VectorIndexTraining, VectorIndexWriter};
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, BufWriter, Read, Seek, SeekFrom, Write};
 use std::ops::Range;
@@ -1604,7 +1604,7 @@ mod tests {
                 let vectors = vec![0.0f32, 0.0, 1.0, 1.0, 2.0, 2.0];
                 let ids = vec![0, 1, 2];
                 let config =
-                    paimon_vindex_core::index::VectorIndexConfig::from_options(&HashMap::from([
+                    crate::gated::vindex::index::VectorIndexConfig::from_options(&HashMap::from([
                         ("index.type".to_string(), "ivf_flat".to_string()),
                         ("dimension".to_string(), "2".to_string()),
                         ("nlist".to_string(), "1".to_string()),

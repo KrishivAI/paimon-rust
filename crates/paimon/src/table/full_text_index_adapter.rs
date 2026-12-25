@@ -16,11 +16,11 @@
 // under the License.
 
 use crate::ftindex::reader::FullTextArchiveReader;
+use crate::gated::ftindex::io::{ReadRequest, SeekRead};
+use crate::gated::ftindex::FullTextSearchResult;
 use crate::io::FileRead;
 use bytes::Bytes;
 use futures::StreamExt;
-use paimon_ftindex_core::io::{ReadRequest, SeekRead};
-use paimon_ftindex_core::FullTextSearchResult;
 use roaring::RoaringTreemap;
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
@@ -276,8 +276,8 @@ impl SeekRead for StdFileSeekRead {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use paimon_ftindex_core::io::PosWriter;
-    use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
+    use crate::gated::ftindex::io::PosWriter;
+    use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
     use std::ops::Range;
     use std::sync::atomic::{AtomicUsize, Ordering};
 

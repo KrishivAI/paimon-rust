@@ -22,6 +22,9 @@ use super::vector_validation::{
     checked_vector_bytes,
 };
 use super::{error, IndexPayload};
+use crate::gated::vindex::autotune::default_training_vector_count;
+use crate::gated::vindex::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
+use crate::gated::vindex::io::PosWriter;
 use crate::io::OutputFile;
 use crate::table::{ArrowRecordBatchStream, RowRange};
 use crate::vindex::VindexVectorIndexOptions;
@@ -29,9 +32,6 @@ use crate::{Error, Result};
 use arrow_array::RecordBatch;
 use arrow_buffer::MutableBuffer;
 use futures::TryStreamExt;
-use paimon_vindex_core::autotune::default_training_vector_count;
-use paimon_vindex_core::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
-use paimon_vindex_core::io::PosWriter;
 use std::io::{Read, Seek, SeekFrom};
 use std::time::{Duration, Instant};
 use tokio::io::AsyncWriteExt;

@@ -25,5 +25,5 @@ pub mod reader;
 // consumers can implement `SeekRead` (e.g. a remote range-reader) or name the
 // in-memory reader while depending only on `paimon`, without pulling in
 // `paimon-ftindex-core` directly.
-pub use paimon_ftindex_core::io::{ReadRequest, SeekRead, SliceReader};
+pub use crate::gated::ftindex::io::{ReadRequest, SeekRead, SliceReader};
 pub use reader::{BytesReader, FullTextArchiveReader, FullTextHits};

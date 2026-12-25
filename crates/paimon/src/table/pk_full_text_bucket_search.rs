@@ -291,6 +291,8 @@ pub(crate) async fn search_bucket(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::gated::ftindex::io::PosWriter;
+    use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
     use crate::io::FileIOBuilder;
     use crate::spec::stats::BinaryTableStats;
     use crate::spec::{
@@ -298,8 +300,6 @@ mod tests {
     };
     use crate::table::source::{DataSplit, DataSplitBuilder};
     use bytes::Bytes;
-    use paimon_ftindex_core::io::PosWriter;
-    use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
     use roaring::RoaringBitmap;
 
     const PK_FULL_TEXT_INDEX_TYPE: &str = "full-text";

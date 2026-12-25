@@ -18,6 +18,8 @@
 //! Native full-text archives over an ordered, possibly sparse row-ID stream.
 use super::copy_local_file_to_output;
 use super::IndexPayload;
+use crate::gated::ftindex::io::PosWriter;
+use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
 use crate::io::OutputFile;
 use crate::spec::ROW_ID_FIELD_NAME;
 use crate::table::{ArrowRecordBatchStream, RowRange};
@@ -26,8 +28,6 @@ use arrow_array::cast::AsArray;
 use arrow_array::{Array, Int64Array, LargeStringArray, RecordBatch, StringArray, StringViewArray};
 use arrow_schema::DataType as ArrowDataType;
 use futures::TryStreamExt;
-use paimon_ftindex_core::io::PosWriter;
-use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
 use std::collections::HashMap;
 const FULL_TEXT_OPTION_PREFIX: &str = "full-text.";
 

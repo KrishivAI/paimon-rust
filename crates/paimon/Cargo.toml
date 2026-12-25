@@ -48,6 +48,11 @@ storage-all = [
 # of the public table API or the default crate surface.
 internal-api = []
 vortex = ["dep:vortex"]
+# Each of these is off by default in this fork; without it the format or index is refused by name.
+orc = ["dep:orc-rust"]
+mosaic = ["dep:paimon-mosaic-core"]
+full-text = ["dep:paimon-ftindex-core"]
+vector = ["dep:paimon-vindex-core"]
 
 storage-memory = ["opendal/services-memory"]
 storage-fs = ["dep:opendal-service-fs"]
@@ -108,7 +113,6 @@ opendal-service-hdfs-native = { version = "0.59.5", optional = true }
 opendal-service-obs = { version = "0.59.5", optional = true }
 opendal-service-oss = { version = "0.59.5", optional = true }
 opendal-service-s3 = { version = "0.59.5", optional = true }
-pretty_assertions = "1"
 apache-avro = { version = "0.21", features = ["snappy", "zstandard", "bzip", "xz"] }
 indexmap = { version = "2.5.0", features = ["serde"] }
 lru = "0.18.2"
@@ -125,7 +129,7 @@ lz4_flex = "0.14"
 flate2 = "1"
 bzip2 = "0.6"
 liblzma = { version = "0.4", default-features = false, features = ["static"] }
-lzokay-native = { version = "0.1", default-features = false, features = ["decompress"] }
+lzokay-native = { version = "0.1", default-features = false, features = ["compress", "decompress"] }
 arrow-array = { workspace = true }
 arrow-arith = { workspace = true }
 arrow-buffer = { workspace = true }
@@ -141,9 +145,9 @@ futures = "0.3"
 crossbeam-channel = "0.5"
 tokio-util = { workspace = true, features = ["compat", "io-util"] }
 parquet = { workspace = true, features = ["async", "zstd", "lz4", "snap"] }
-orc-rust = "0.9.0"
+orc-rust = { version = "0.9.0", optional = true }
 async-stream = "0.3.6"
-reqwest = { version = "0.12", features = ["json", "gzip", "deflate"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip", "deflate"] }
 # Already in the tree via `reqwest`; direct dep for the object storage User-Agent transport.
 http = "1"
 # DLF authentication dependencies
@@ -156,10 +160,10 @@ twox-hash = { version = "2.1.3", default-features = false, features = ["xxhash64
 md-5 = "0.10"
 regex = "1"
 uuid = { version = "1", features = ["v4"] }
-paimon-mosaic-core = "0.3.0"
-paimon-ftindex-core = "0.2.0"
+paimon-mosaic-core = { version = "0.3.0", optional = true }
+paimon-ftindex-core = { version = "0.2.0", optional = true }
 tempfile = "3"
-paimon-vindex-core = "0.5.0"
+paimon-vindex-core = { version = "0.5.0", optional = true }
 vortex = { version = "0.90.0", features = ["tokio"], optional = true }
 libloading = "0.9"
 log = "0.4"
@@ -171,6 +175,7 @@ unicode-segmentation = "=1.13.2"
 cc = "1"
 
 [dev-dependencies]
+pretty_assertions = "1"
 axum = { version = "0.7", features = ["macros", "tokio", "http1", "http2"] }
 libc = "0.2"
 

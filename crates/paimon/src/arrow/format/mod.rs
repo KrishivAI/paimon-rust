@@ -20,8 +20,14 @@ mod avro_write;
 pub(crate) mod blob;
 mod delta_varint;
 mod metadata_cache;
+#[cfg(feature = "mosaic")]
 mod mosaic;
+#[cfg(not(feature = "mosaic"))]
+#[path = "mosaic_off.rs"]
+mod mosaic;
+#[cfg(feature = "mosaic")]
 mod mosaic_write;
+#[cfg(feature = "orc")]
 mod orc;
 pub(crate) mod parquet;
 mod row;
@@ -354,6 +360,7 @@ pub(crate) async fn read_file_row_count(
                 .await
                 .map(Some)
         }
+        #[cfg(feature = "orc")]
         "orc" => {
             let reader = file_io.new_input(path)?.reader().await?;
             orc::read_row_count(Box::new(reader), file_size)
@@ -442,8 +449,6 @@ pub(crate) fn create_format_reader_with_budget(
         )
     } else if lower.ends_with(".video") {
         Box::new(video::VideoFormatReader::new(path.to_string()))
-    } else if lower.ends_with(".orc") {
-        Box::new(orc::OrcFormatReader)
     } else if let Some((kind, compression)) = text::TextKind::from_path(path) {
         Box::new(text::TextFormatReader::new(
             kind,
@@ -454,9 +459,23 @@ pub(crate) fn create_format_reader_with_budget(
         Box::new(avro::AvroFormatReader)
     } else if lower.ends_with(".row") {
         Box::new(row::RowFormatReader::with_options(table_options))
-    } else if lower.ends_with(".mosaic") {
-        Box::new(mosaic::MosaicFormatReader::with_prefetch(mosaic_prefetch))
     } else {
+        #[cfg(feature = "orc")]
+        if lower.ends_with(".orc") {
+            return Ok(configure_format_reader(
+                Box::new(orc::OrcFormatReader),
+                fields,
+            ));
+        }
+        #[cfg(feature = "mosaic")]
+        if lower.ends_with(".mosaic") {
+            return Ok(configure_format_reader(
+                Box::new(mosaic::MosaicFormatReader::with_prefetch(mosaic_prefetch)),
+                fields,
+            ));
+        }
+        #[cfg(not(feature = "mosaic"))]
+        let _ = mosaic_prefetch;
         #[cfg(feature = "vortex")]
         if lower.ends_with(".vortex") {
             return Ok(configure_format_reader(
@@ -490,12 +509,14 @@ fn supported_read_formats() -> Vec<&'static str> {
         ".parquet",
         ".blob",
         ".video",
+        #[cfg(feature = "orc")]
         ".orc",
         ".csv",
         ".json",
         ".text",
         ".avro",
         ".row",
+        #[cfg(feature = "mosaic")]
         ".mosaic",
         #[cfg(feature = "vortex")]
         ".vortex",
@@ -506,12 +527,14 @@ fn supported_write_formats() -> Vec<&'static str> {
     vec![
         ".parquet",
         ".blob",
+        #[cfg(feature = "orc")]
         ".orc",
         ".csv",
         ".json",
         ".text",
         ".avro",
         ".row",
+        #[cfg(feature = "mosaic")]
         ".mosaic",
         #[cfg(feature = "vortex")]
         ".vortex",
@@ -648,7 +671,12 @@ impl FormatWriterFactory for PlainFormatWriterFactory {
                     ),
                 });
             }
-            Ok(Box::new(orc::OrcFormatWriter::new(output, schema).await?))
+            #[cfg(feature = "orc")]
+            return Ok(Box::new(orc::OrcFormatWriter::new(output, schema).await?));
+            #[cfg(not(feature = "orc"))]
+            Err(Error::Unsupported {
+                message: "this build has no ORC support (feature `orc`)".to_string(),
+            })
         } else if let Some((kind, path_compression)) = text::TextKind::from_path(path) {
             let compression = text::TextCompression::from_name(compression)?;
             if compression != path_compression {
@@ -688,7 +716,8 @@ impl FormatWriterFactory for PlainFormatWriterFactory {
                 row::RowFormatWriter::new(output, schema, row_type, zstd_level).await?,
             ))
         } else if lower.ends_with(".mosaic") {
-            Ok(Box::new(
+            #[cfg(feature = "mosaic")]
+            return Ok(Box::new(
                 mosaic_write::MosaicFormatWriter::new(
                     output,
                     schema,
@@ -698,7 +727,11 @@ impl FormatWriterFactory for PlainFormatWriterFactory {
                     format_options,
                 )
                 .await?,
-            ))
+            ));
+            #[cfg(not(feature = "mosaic"))]
+            Err(Error::Unsupported {
+                message: "this build has no Mosaic support (feature `mosaic`)".to_string(),
+            })
         } else {
             #[cfg(feature = "vortex")]
             if lower.ends_with(".vortex") {

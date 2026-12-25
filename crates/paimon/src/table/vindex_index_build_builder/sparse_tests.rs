@@ -16,10 +16,10 @@
 // under the License.
 
 use super::*;
+use crate::gated::vindex::index::VectorIndexReader;
 use crate::table::vindex_index_build_builder::extraction::{extract_vector_batch, local_ids};
 use arrow_array::Array;
 use arrow_buffer::NullBuffer;
-use paimon_vindex_core::index::VectorIndexReader;
 use std::io::Cursor;
 
 fn nullable_batch(rows: Vec<Option<Vec<Option<f32>>>>, start: i64) -> RecordBatch {
@@ -192,7 +192,7 @@ async fn append_nullable(table: &Table, rows: Vec<Option<Vec<Option<f32>>>>) {
 async fn metadata(
     table: &Table,
     file: &IndexFileMeta,
-) -> paimon_vindex_core::index::VectorIndexMetadata {
+) -> crate::gated::vindex::index::VectorIndexMetadata {
     let path = file
         .external_path
         .clone()
@@ -311,7 +311,7 @@ async fn automatic_ivf_sizing_uses_valid_vectors_and_declared_row_count_includes
     assert_eq!(meta.total_vectors, 2);
     assert_eq!(
         meta.nlist,
-        paimon_vindex_core::autotune::infer_ivf_nlist(2).unwrap()
+        crate::gated::vindex::autotune::infer_ivf_nlist(2).unwrap()
     );
 }
 

@@ -17,6 +17,7 @@
 
 use super::*;
 use crate::catalog::Identifier;
+use crate::gated::vindex::index::VectorIndexReader as VIndexReader;
 use crate::io::{FileIO, FileIOBuilder};
 use crate::spec::stats::BinaryTableStats;
 use crate::spec::{
@@ -34,7 +35,6 @@ use crate::vindex::IVF_FLAT_IDENTIFIER;
 use arrow_array::builder::{FixedSizeListBuilder, Float32Builder};
 use arrow_array::{ArrayRef, Int32Array, RecordBatch};
 use arrow_schema::{DataType as ArrowDataType, Field as ArrowField, Schema as ArrowSchema};
-use paimon_vindex_core::index::VectorIndexReader as VIndexReader;
 use std::collections::HashMap;
 use std::io::Cursor;
 use std::sync::{Arc, Mutex, Once};
@@ -312,11 +312,11 @@ fn pk_source_meta_bytes(data_level: i32, files: &[(&str, i64)]) -> Vec<u8> {
 /// bucket, `nlist = 1`, so the ANN search is exact. Returns the opened table,
 /// ready for vector search.
 async fn build_committed_pk_vector_table(vectors: &[[f32; 2]]) -> Table {
+    use crate::gated::vindex::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
+    use crate::gated::vindex::io::PosWriter;
     use crate::spec::{GlobalIndexMeta, IndexFileMeta, VectorType};
     use crate::table::CommitMessage;
     use bytes::Bytes;
-    use paimon_vindex_core::index::{VectorIndexConfig, VectorIndexTrainer, VectorIndexWriter};
-    use paimon_vindex_core::io::PosWriter;
 
     const DIM: usize = 2;
     let table_path = "memory:/pk_vector_route_test";

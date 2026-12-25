@@ -15,13 +15,13 @@
 // specific language governing permissions and limitations
 // under the License.
 
+use crate::gated::vindex::io::{ReadRequest, SeekRead, SeekReadCapabilities};
 use crate::io::FileRead;
 #[cfg(test)]
 use crate::spec::DEFAULT_GLOBAL_INDEX_VINDEX_READ_THREAD_NUM;
 use crate::vindex::vector_search_timing_enabled;
 use bytes::Bytes;
 use futures::{stream, StreamExt};
-use paimon_vindex_core::io::{ReadRequest, SeekRead, SeekReadCapabilities};
 use std::io;
 use std::ops::Range;
 use std::sync::atomic::{AtomicU64, Ordering};

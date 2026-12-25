@@ -19,9 +19,9 @@
 
 use std::io;
 
+use crate::gated::ftindex::io::{ReadRequest, SeekRead};
+use crate::gated::ftindex::{FullTextIndexReader, FullTextSearchResult};
 use bytes::Bytes;
-use paimon_ftindex_core::io::{ReadRequest, SeekRead};
-use paimon_ftindex_core::{FullTextIndexReader, FullTextSearchResult};
 use roaring::RoaringTreemap;
 
 use crate::io::InputFile;
@@ -155,7 +155,7 @@ impl SeekRead for BytesReader {
     }
 }
 
-fn map_ft_err(e: paimon_ftindex_core::FtIndexError) -> crate::Error {
+fn map_ft_err(e: crate::gated::ftindex::FtIndexError) -> crate::Error {
     crate::Error::UnexpectedError {
         message: format!("full-text index engine error: {e}"),
         source: Some(Box::new(e)),
@@ -165,9 +165,9 @@ fn map_ft_err(e: paimon_ftindex_core::FtIndexError) -> crate::Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::gated::ftindex::io::PosWriter;
+    use crate::gated::ftindex::{FullTextIndexConfig, FullTextIndexWriter};
     use crate::io::FileIOBuilder;
-    use paimon_ftindex_core::io::PosWriter;
-    use paimon_ftindex_core::{FullTextIndexConfig, FullTextIndexWriter};
 
     // Build a tiny archive in memory using the core writer, return its bytes.
     fn build_archive(docs: &[(i64, &str)]) -> Vec<u8> {

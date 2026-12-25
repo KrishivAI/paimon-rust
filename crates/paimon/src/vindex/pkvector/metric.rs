@@ -54,11 +54,11 @@ impl VectorSearchMetric {
     /// Map a vindex-core metric to this enum. Mirrors the build-side
     /// `RawVectorMetric::from_vindex`; lets the read path compare the metric a
     /// segment was trained with against the configured metric.
-    pub(crate) fn from_vindex(metric: paimon_vindex_core::distance::MetricType) -> Self {
+    pub(crate) fn from_vindex(metric: crate::gated::vindex::distance::MetricType) -> Self {
         match metric {
-            paimon_vindex_core::distance::MetricType::L2 => Self::L2,
-            paimon_vindex_core::distance::MetricType::Cosine => Self::Cosine,
-            paimon_vindex_core::distance::MetricType::InnerProduct => Self::InnerProduct,
+            crate::gated::vindex::distance::MetricType::L2 => Self::L2,
+            crate::gated::vindex::distance::MetricType::Cosine => Self::Cosine,
+            crate::gated::vindex::distance::MetricType::InnerProduct => Self::InnerProduct,
         }
     }
 
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn test_from_vindex_maps_every_variant() {
-        use paimon_vindex_core::distance::MetricType;
+        use crate::gated::vindex::distance::MetricType;
         assert_eq!(
             VectorSearchMetric::from_vindex(MetricType::L2),
             VectorSearchMetric::L2
